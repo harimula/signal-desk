@@ -490,6 +490,9 @@ journalFixture = null;
     for (const r of [0, 10, -5, 2, 3, -1, 4, -2, 1, 5, -3, 2, 1, 6, -4, 2, 2, -1, 3, 1, -2, 4, 1, -1, 2, 3, -2, 1, 2, -1, 3, -2, 1, 2, -6, 8]) {
       c = c * (1 + r / 100); ts.push(Date.UTC(y, mo, 1) / 1000 + (mo >= 3 && mo <= 10 ? 4 : 5) * 3600); cl.push(+c.toFixed(4)); mo++; if (mo > 11) { mo = 0; y++; }
     }
+    while (Date.UTC(y, mo, 1) <= Date.now()) {                              // keep laying months up to the real current one, or the "so far" chip rots away with the calendar (it did in Dec 2026)
+      c = c * 1.01; ts.push(Date.UTC(y, mo, 1) / 1000 + (mo >= 3 && mo <= 10 ? 4 : 5) * 3600); cl.push(+c.toFixed(4)); mo++; if (mo > 11) { mo = 0; y++; }
+    }
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ chart: { result: [{ meta: { gmtoffset: -18000, exchangeTimezoneName: 'America/New_York', regularMarketPrice: +(c * 1.02).toFixed(2), longName: sym === 'SPY' ? 'SPDR S&P 500' : sym, dataGranularity: '1mo' }, timestamp: ts, indicators: { quote: [{ close: cl }] } }] } }) });
   });
 };
