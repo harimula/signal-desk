@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5246M1AykzuMKHV3C1Es9CebXsUWuu9uSN/4H3fDtto=' 'sha256-j2y7uUAu50yatSskmLwAka7RVGDYPfAZ1WTlYcUEQRg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/libsodium@0.7.13/ https://cdn.jsdelivr.net/npm/libsodium-wrappers@0.7.13/ https://www.gstatic.com/firebasejs/10.14.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://finnhub.io wss://ws.finnhub.io https://api.telegram.org https://financialmodelingprep.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5246M1AykzuMKHV3C1Es9CebXsUWuu9uSN/4H3fDtto=' 'sha256-ukTSyhxwevb1yJ7OJ/xilFPCrMeqdAB46fB4YUXeJmI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/libsodium@0.7.13/ https://cdn.jsdelivr.net/npm/libsodium-wrappers@0.7.13/ https://www.gstatic.com/firebasejs/10.14.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://finnhub.io wss://ws.finnhub.io https://api.telegram.org https://financialmodelingprep.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Signal Desk: stock signals, option ideas and a paper-trading bot, with the rules spelled out.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1010,7 +1010,7 @@ $('#arSel').addEventListener('change', e => { setAuto(+e.target.value); if (arMi
 setAuto(arMin);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && arMin > 0 && lastRefresh && Date.now() - lastRefresh > arMin * 60000 && (exOpen(MK.US) || exOpen(MK.IN))) refreshAll(true); });
 setInterval(refreshInfo, 15000);
-const BUILD_V = '1794947565';
+const BUILD_V = '1797277395';
 async function verCheck() {
   try {
     const r = await fetch('ver.txt?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return;
@@ -2916,6 +2916,10 @@ async function jDecrypt(j, pass) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 let botLocked = null;
+document.addEventListener('click', e => {                                    // late-start rescue: start a trading session by hand (2026-12-14)
+  const b = e.target.closest && e.target.closest('#botKick'); if (!b) return;
+  (async () => { const msg = $('#botKickMsg'); try { b.disabled = true; if (msg) msg.textContent = 'Asking GitHub to start a session…'; await ghApi('/actions/workflows/trade.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); if (msg) msg.textContent = 'Requested ✓ — the bot usually checks in within 2–3 minutes; this card disappears when it does.'; } catch (e) { b.disabled = false; if (msg) msg.textContent = 'Could not start it: ' + String((e && e.message) || e); } })();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('#jkeyBtn'); if (!b) return;
   const pass = (document.getElementById('jkeyIn') || {}).value || '';
@@ -3203,6 +3207,11 @@ function botView() {
   // "today" on the cards is the session the journal describes: before the open (or at a weekend) that is the last trading
   // day, and the cards then name it instead of calling it Today
   const sess = J.at ? dET(J.at) : today, sessLab = sess === today ? 'Today' : dLab(sess).replace(/,/g, '');
+  // Late-start rescue (2026-12-14, after GitHub's timer failed to start the bot on Dec 1, 3 and 14): the market is open
+  // but the journal has not been written in 20+ minutes — the session is probably not running. One tap starts it with
+  // the signed-in GitHub access; a second session can never double up (only one holds the controls, the other waits).
+  const lateMin = J.at ? Math.round((Date.now() - Date.parse(J.at)) / 60000) : 999;
+  const lateCard = mOpen(MK.US) && lateMin > 20 ? `<div class="card" style="padding:12px 16px;margin:0 0 12px;border-left:3px solid var(--neg,#c43)"><b style="font-size:13.5px">⚠️ The bot has not checked in for ${lateMin >= 999 ? 'today' : lateMin + ' minutes'}</b> <span class="mut" style="font-size:12.5px">(last journal entry ${tET(J.at)} ET). While the market is open it normally writes every 10 minutes — GitHub’s timer, which starts the bot, has failed on some mornings (Dec 1, 3 and 14). ${ghTok() ? 'One tap starts a session now — safe even if one is already running (only one can hold the controls; a second simply waits as backup).' : 'Sign in (top right) to be able to start it from here.'} If today is a market holiday, or you stopped the bot on purpose, ignore this.</span>${ghTok() ? '<div style="margin-top:8px"><button class="btn" type="button" id="botKick">Start the bot now</button> <span class="mut" id="botKickMsg" style="font-size:12px"></span></div>' : ''}</div>` : '';
   const closed = J.closed || [], open = J.open || [];
   const realToday = closed.filter(c => dET(c.outT) === sess).reduce((t, c) => t + c.pl, 0);
   const realAll = closed.reduce((t, c) => t + c.pl, 0);
@@ -3416,7 +3425,7 @@ ${Object.entries(rdJ.variants || {}).map(([k, S]) => row('<span class="mut">Best
 ${yrs.length ? `<div class="mut" style="font-size:12px;margin-top:8px"><b>Best found, year by year:</b> ${yrs.map(([y, x]) => `${y} <span class="${x.R >= 0 ? 'pos' : 'neg'}">${x.R >= 0 ? '+' : ''}${x.R}R</span> (${x.n})`).join(' · ')}</div>` : ''}
 <div class="mut" style="font-size:11.5px;margin-top:6px">Entry at the close of the signal bar plus 0.03% slippage; when one bar touches both the stop and the target the stop is assumed first; flat at 3:45 PM; one trade per stock per day, the daily maximum and the two-loss stop applied in order. The broker's intraday history for these stocks starts in ${esc(firstYear)}; nothing older exists in any public feed. Full report: <a href="bot/research_day_report.md" target="_blank" rel="noopener">research_day_report.md</a>. To use the best values: Bot settings → 4b → “Put these values in the form”.</div></div>`;
   })() : '';
-  return head + statusLine + engTxt + boxes + moneyLine + scoreCard + splitCard + spyCard(J) + wheelCard(J) + envCard + watchCard + riskCard + perfCard + evCard() + sinceCard(J) + openTbl +   // the 33-year and day-trading research cards were removed at the owner's request (2026-10-26): reports stay on GitHub
+  return head + lateCard + statusLine + engTxt + boxes + moneyLine + scoreCard + splitCard + spyCard(J) + wheelCard(J) + envCard + watchCard + riskCard + perfCard + evCard() + sinceCard(J) + openTbl +   // the 33-year and day-trading research cards were removed at the owner's request (2026-10-26): reports stay on GitHub
     `<h3 style="margin:18px 0 4px">Closed trades by day</h3>` + (dayBlocks || '<div class="card empty">No closed trades yet.</div>') + log +
     `<div class="mut" style="font-size:11.5px;margin-top:14px">Journal updated ${tET(J.at)} ET${J.paper === false ? ' · <b>real money</b>' : stake ? ` · practice account run as a <b>$${fmt(stake, 0)} stake</b>: every size, loss limit and the day-trade rule use that figure, so this is what real money would have done` : ' · practice account'}. Options P/L counts 100 shares per contract. Not financial advice.</div>`;
 }

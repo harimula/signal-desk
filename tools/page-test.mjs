@@ -341,6 +341,14 @@ for (const [fx, label] of [['journal-full.json', 'full journal (stock, CALL, PUT
   await page.evaluate(() => document.querySelector('#tabs [data-t="BOT"]').click()); await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; }));
   const txt = await page.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '));
+  { // late-start rescue card (2026-12-14): all these fixtures carry an old J.at, so with the US market open the card
+    // must show (signed-out wording), and outside market hours it must stay away — asserted against the real clock.
+    const ny = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
+    const g = t => ny.find(x => x.type === t).value, mins = (+g('hour') % 24) * 60 + +g('minute');
+    const openNow = !['Sat', 'Sun'].includes(g('weekday')) && mins >= 570 && mins < 960;
+    if (openNow) check('late start (' + label + '): market open + stale journal shows the rescue card with the sign-in note', /has not checked in/.test(txt) && /GitHub’s timer, which starts the bot, has failed/.test(txt) && /Sign in \(top right\)/.test(txt) && /market holiday/.test(txt), txt.slice(0, 300));
+    else check('late start (' + label + '): outside market hours the rescue card stays away', !/has not checked in/.test(txt), (txt.match(/has not checked in.{0,120}/) || [''])[0]);
+  }
   if (fx === scoreFx) {
     check('scorecard: the card shows both windows with the desk numbers (win %, avg win/loss, $/trade, PF, P/L)', /Weekly scorecard/.test(txt) && /This week — since Monday 2026-11-02/.test(txt) && /Last 60 days \(all the journal holds\)/.test(txt) && /Stocks › 12 8 \(67%\)/.test(txt) && /0\.75/.test(txt), (txt.match(/Weekly scorecard.{0,400}/) || [''])[0]);
     check('scorecard: the month-to-date table sits between the week and the 60 days, with its own numbers', /This month — since 2026-11-01/.test(txt) && /Stocks › 14 9 \(64%\)/.test(txt) && /finished month’s on the next month’s first session/.test(txt), (txt.match(/This month.{0,200}/) || [''])[0]);
