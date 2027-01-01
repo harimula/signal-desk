@@ -1,50 +1,50 @@
-# Day-trading research — 2016-01-01 → 2026-12-01
+# Day-trading research — 2016-01-01 → 2027-01-01
 
-30 stocks + SPY, 3,644,122 five-minute bars, 485,833 raw signals. Entry at the close of the signal bar + slippage; stop assumed hit before target inside a bar; flat at the 15:45 bar close; 1 trade per stock per day, max per day and 2-loss streak applied in time order. Shorts are simulated as stock shorts (a proxy for PUTs: no option spread or time decay included). IEX volume is a slice of the market but consistent across the test.
+30 stocks + SPY, 3,696,518 five-minute bars, 492,638 raw signals. Entry at the close of the signal bar + slippage; stop assumed hit before target inside a bar; flat at the 15:45 bar close; 1 trade per stock per day, max per day and 2-loss streak applied in time order. Shorts are simulated as stock shorts (a proxy for PUTs: no option spread or time decay included). IEX volume is a slice of the market but consistent across the test.
 
 **Verdict: no edge found.**
 
 | Settings | Trades | Win | Avg R | Per trade ($500 risk) | Profit factor | Worst drawdown (R) | Years positive |
 |---|---|---|---|---|---|---|---|
-| Bot defaults: OR 15 min · rel. vol ≥ 1.2× · target 2R · time stop 60 min · entries until 15:30 · market filter on | 4507 | 36% | -0.026 | $-13 | 0.94 | 167.06 | 3/7 |
-| Best found: OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4413 | 33% | 0.007 | $4 | 1.02 | 148.84 | 4/7 |
+| Bot defaults: OR 15 min · rel. vol ≥ 1.2× · target 2R · time stop 60 min · entries until 15:30 · market filter on | 4557 | 36% | -0.027 | $-14 | 0.94 | 167.06 | 2/7 |
+| Best found: OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4463 | 33% | 0.008 | $4 | 1.02 | 148.84 | 4/7 |
 
 ## Variants of the best
 
 | Variant | Trades | Win | Avg R | Per trade | Profit factor | Worst drawdown (R) | Years positive |
 |---|---|---|---|---|---|---|---|
-| ORB only | 4146 | 32% | 0.001 | $0 | 1 | 105.47 | 4/7 |
-| VWAP pullback only | 3614 | 32% | -0.029 | $-15 | 0.94 | 168.27 | 2/7 |
-| Longs only (shares / CALLs) | 3065 | 32% | -0.041 | $-21 | 0.92 | 147.14 | 1/7 |
-| Shorts only (PUT proxy: stock short) | 2845 | 32% | 0.038 | $19 | 1.08 | 80.26 | 6/7 |
-| Without the market filter | 4689 | 32% | -0.017 | $-9 | 0.96 | 134.92 | 3/7 |
-| Morning only (entries until 11:30) | 4413 | 33% | 0.007 | $4 | 1.02 | 148.84 | 4/7 |
+| ORB only | 4193 | 32% | 0.001 | $0 | 1 | 106.03 | 4/7 |
+| VWAP pullback only | 3661 | 31% | -0.029 | $-14 | 0.94 | 169.31 | 2/7 |
+| Longs only (shares / CALLs) | 3102 | 32% | -0.044 | $-22 | 0.91 | 157.6 | 2/7 |
+| Shorts only (PUT proxy: stock short) | 2880 | 32% | 0.038 | $19 | 1.08 | 80.26 | 6/7 |
+| Without the market filter | 4743 | 32% | -0.02 | $-10 | 0.96 | 132.83 | 3/7 |
+| Morning only (entries until 11:30) | 4463 | 33% | 0.008 | $4 | 1.02 | 148.84 | 4/7 |
 
 ## Best settings, year by year
 
 | Year | Trades | Win | Total R |
 |---|---|---|---|
 | 2020 | 300 | 34% | 13.11 |
-| 2021 | 691 | 35% | 41.97 |
-| 2022 | 719 | 34% | 65.31 |
+| 2021 | 691 | 35% | 45.18 |
+| 2022 | 719 | 34% | 67.59 |
 | 2023 | 695 | 33% | 13.78 |
 | 2024 | 684 | 31% | -19.98 |
 | 2025 | 692 | 28% | -64.66 |
-| 2026 | 632 | 35% | -17 |
+| 2026 | 682 | 35% | -20.08 |
 
 ## Top 12 parameter sets
 
 | Settings | Trades | Win | Avg R | Per trade | Profit factor | Worst drawdown (R) | Years positive |
 |---|---|---|---|---|---|---|---|
-| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4413 | 33% | 0.007 | $4 | 1.02 | 148.84 | 4/7 |
-| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 4513 | 32% | 0.003 | $1 | 1.01 | 157.57 | 4/7 |
-| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4636 | 32% | 0.002 | $1 | 1 | 137.23 | 4/7 |
-| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 4409 | 33% | -0.002 | $-1 | 0.99 | 159.36 | 4/7 |
-| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 4690 | 32% | -0.002 | $-1 | 1 | 155.44 | 4/7 |
-| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 4631 | 33% | -0.005 | $-2 | 0.99 | 138.04 | 3/7 |
-| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 2448 | 33% | -0.008 | $-4 | 0.98 | 88.03 | 3/7 |
-| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 60 min · entries until 15:30 · market filter on | 4507 | 33% | -0.007 | $-3 | 0.98 | 168.72 | 4/7 |
-| OR 30 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4638 | 33% | -0.01 | $-5 | 0.98 | 146.15 | 4/7 |
-| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 60 min · entries until 15:30 · market filter on | 4683 | 33% | -0.01 | $-5 | 0.98 | 157.14 | 3/7 |
-| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 2439 | 33% | -0.015 | $-7 | 0.97 | 91.52 | 4/7 |
-| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 2662 | 33% | -0.015 | $-8 | 0.97 | 99.32 | 3/7 |
+| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4463 | 33% | 0.008 | $4 | 1.02 | 148.84 | 4/7 |
+| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 4563 | 33% | 0.003 | $2 | 1.01 | 157.57 | 4/7 |
+| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4694 | 32% | -0.001 | $0 | 1 | 146.18 | 4/7 |
+| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 4459 | 33% | -0.002 | $-1 | 0.99 | 159.36 | 4/7 |
+| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 4749 | 32% | -0.005 | $-2 | 0.99 | 164.39 | 4/7 |
+| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 2479 | 33% | -0.007 | $-4 | 0.98 | 90.11 | 3/7 |
+| OR 15 min · rel. vol ≥ 1.2× · target 3R · time stop 60 min · entries until 15:30 · market filter on | 4557 | 33% | -0.007 | $-3 | 0.98 | 168.72 | 4/7 |
+| OR 15 min · rel. vol ≥ 1× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 4689 | 33% | -0.008 | $-4 | 0.98 | 144.97 | 3/7 |
+| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 90 min · entries until 15:30 · market filter on | 2694 | 33% | -0.013 | $-7 | 0.97 | 99.32 | 4/7 |
+| OR 30 min · rel. vol ≥ 2× · target 3R · time stop 60 min · entries until 11:30 · market filter on | 2470 | 33% | -0.014 | $-7 | 0.97 | 91.52 | 4/7 |
+| OR 30 min · rel. vol ≥ 1.2× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4439 | 33% | -0.012 | $-6 | 0.97 | 185.71 | 3/7 |
+| OR 30 min · rel. vol ≥ 1× · target 3R · time stop 90 min · entries until 11:30 · market filter on | 4696 | 33% | -0.012 | $-6 | 0.97 | 156.62 | 4/7 |
